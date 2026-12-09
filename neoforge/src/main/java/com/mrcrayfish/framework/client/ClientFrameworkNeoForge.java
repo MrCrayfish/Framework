@@ -14,6 +14,7 @@ import com.mrcrayfish.framework.platform.Services;
 import com.mrcrayfish.framework.platform.network.NeoForgeNetwork;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -21,8 +22,10 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.neoforged.neoforge.client.model.standalone.UnbakedStandaloneModel;
+import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.util.function.BiConsumer;
 
@@ -68,15 +71,15 @@ public final class ClientFrameworkNeoForge
     }
 
     @SubscribeEvent
-    private static void onRegisterItemModels(RegisterItemModelsEvent event)
+    private static void onRegisterItemModels(RegisterEvent event)
     {
-        event.register(FrameworkItemModel.ID, FrameworkItemModel.Unbaked.MAP_CODEC);
+        event.register(BuiltInClientRegistries.ITEM_MODEL_TYPE.key(), FrameworkItemModel.ID, () -> FrameworkItemModel.Unbaked.MAP_CODEC);
     }
 
     @SubscribeEvent
-    private static void onRegisterItemModels(RegisterBlockStateModels event)
+    private static void onRegisterBlockStateModels(RegisterEvent event)
     {
-        event.registerModel(FrameworkBlockStateModel.ID, NeoForgeFrameworkBlockStateModel.Unbaked.MAP_CODEC);
+        event.register(NeoForgeClientRegistries.Keys.BLOCK_STATE_MODEL_TYPE, FrameworkBlockStateModel.ID, () -> NeoForgeFrameworkBlockStateModel.Unbaked.MAP_CODEC);
     }
 
     @SubscribeEvent
