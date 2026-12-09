@@ -1,6 +1,5 @@
 package com.mrcrayfish.framework.platform;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mrcrayfish.framework.Constants;
 import com.mrcrayfish.framework.Registration;
 import com.mrcrayfish.framework.api.FrameworkAPI;
@@ -19,8 +18,6 @@ import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityT
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.metadata.CustomValue;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -209,13 +206,6 @@ public class FabricRegistrationHelper implements IRegistrationHelper
         return new ExtendedMenuType<>(function::apply, codec);
     }
 
-    @Override
-    public <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>, I extends ArgumentTypeInfo<A, T>> I createArgumentTypeInfo(Class<A> argumentTypeClass, Supplier<I> supplier)
-    {
-        I instance = supplier.get();
-        ArgumentTypeInfos.BY_CLASS.put(argumentTypeClass, instance);
-        return instance;
-    }
 
     @Override
     public CreativeModeTab.Builder createCreativeModeTabBuilder()

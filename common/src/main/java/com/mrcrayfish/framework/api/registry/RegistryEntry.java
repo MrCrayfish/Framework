@@ -1,11 +1,10 @@
 package com.mrcrayfish.framework.api.registry;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.serialization.MapCodec;
 import com.mrcrayfish.framework.api.menu.IMenuData;
 import com.mrcrayfish.framework.platform.Services;
 import com.mrcrayfish.framework.registry.RegisterConsumer;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -235,14 +234,14 @@ public sealed class RegistryEntry<T> permits BlockRegistryEntry, CustomStatRegis
         return new RegistryEntry<>(BuiltInRegistries.BLOCK_ENTITY_TYPE, key, () -> Services.REGISTRATION.createBlockEntityType(blockEntityFactory, validBlocks));
     }
 
-    public static <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<@NotNull A>, I extends ArgumentTypeInfo<@NotNull A, @NotNull T>> RegistryEntry<I> commandArgumentType(Identifier id, Class<A> argumentTypeClass, Supplier<I> argumentTypeFactory)
+    public static <A extends SerializableArgument<?>> RegistryEntry<SerializableArgument.Type<A>> commandArgumentType(Identifier id, Supplier<SerializableArgument.Type<A>> argumentTypeFactory)
     {
-        return commandArgumentType(ResourceKey.create(Registries.COMMAND_ARGUMENT_TYPE, id), argumentTypeClass, argumentTypeFactory);
+        return commandArgumentType(ResourceKey.create(Registries.COMMAND_ARGUMENT_TYPE, id), argumentTypeFactory);
     }
 
-    public static <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<@NotNull A>, I extends ArgumentTypeInfo<@NotNull A, @NotNull T>> RegistryEntry<I> commandArgumentType(ResourceKey<@NotNull ArgumentTypeInfo<?, ?>> key, Class<A> argumentTypeClass, Supplier<I> argumentTypeFactory)
+    public static <A extends SerializableArgument<?>> RegistryEntry<SerializableArgument.Type<A>> commandArgumentType(ResourceKey<SerializableArgument.@NotNull Type<?>> key, Supplier<SerializableArgument.Type<A>> argumentTypeFactory)
     {
-        return new RegistryEntry<>(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, key, () -> Services.REGISTRATION.createArgumentTypeInfo(argumentTypeClass, argumentTypeFactory));
+        return new RegistryEntry<>(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, key, argumentTypeFactory);
     }
 
     public static RegistryEntry<CreativeModeTab> creativeModeTab(Identifier id, Consumer<CreativeModeTab.Builder> builderConsumer)
