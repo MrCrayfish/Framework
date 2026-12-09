@@ -5,13 +5,14 @@ import com.google.common.collect.ImmutableList;
 import com.mrcrayfish.framework.api.client.screen.widget.layout.Margin;
 import com.mrcrayfish.framework.api.client.screen.widget.layout.Padding;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.Layout;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
@@ -110,9 +111,16 @@ public abstract class Window extends Overlay implements LayoutElement
     {
         if(this.background != null)
         {
-            extractor.blitSprite(RenderPipelines.GUI_TEXTURED, this.background, this.layout.getX(), this.layout.getY(), this.layout.getWidth(), this.layout.getHeight());
+            extractor.blitSprite(
+                    GuiPipeline.TEXTURED,
+                    this.background,
+                    this.layout.getX(),
+                    this.layout.getY(),
+                    this.layout.getWidth(),
+                    this.layout.getHeight()
+            );
         }
-        this.widgets.forEach(widget -> widget.extractRenderState(extractor, mouseX, mouseY, partialTick));
+        this.widgets.forEach(widget -> widget.extractRenderState(extractor));
     }
 
     @Override
@@ -130,8 +138,8 @@ public abstract class Window extends Overlay implements LayoutElement
      */
     protected void clampToBounds(ScreenRectangle bounds)
     {
-        int x = Mth.clamp(this.getX(), this.outerMargin.left(), bounds.width() - this.getWidth() - this.outerMargin.right());
-        int y = Mth.clamp(this.getY(), this.outerMargin.top(), bounds.height() - this.getHeight() - this.outerMargin.bottom());
+        int x = Math.clamp(this.getX(), this.outerMargin.left(), bounds.width() - this.getWidth() - this.outerMargin.right());
+        int y = Math.clamp(this.getY(), this.outerMargin.top(), bounds.height() - this.getHeight() - this.outerMargin.bottom());
         this.layout.setPosition(x, y);
     }
 
