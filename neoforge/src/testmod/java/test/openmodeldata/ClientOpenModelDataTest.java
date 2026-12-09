@@ -9,6 +9,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.util.List;
 
@@ -28,8 +29,8 @@ public class ClientOpenModelDataTest
     }
 
     @SubscribeEvent
-    private static void onRegisterItemTintSource(RegisterColorHandlersEvent event)
+    private static void onRegisterItemTintSource(RegisterEvent event)
     {
-        Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, TestTintSource.ID, TestTintSource.MAP_CODEC);
+        event.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE.key(), TestTintSource.ID, () -> TestTintSource.MAP_CODEC);
     }
 }

@@ -7,6 +7,7 @@ import com.mrcrayfish.framework.api.client.model.FrameworkModelResource;
 import com.mrcrayfish.framework.api.client.model.renderer.StandaloneModelRenderer;
 import com.mrcrayfish.framework.api.registry.RegistryContainer;
 import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -14,6 +15,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 
 @RegistryContainer(clientOnly = true)
@@ -29,7 +31,8 @@ public class ClientStandaloneModelTest implements ClientModInitializer
     @Override
     public void onInitializeClient()
     {
-        BlockEntityRenderers.register(StandaloneModelTest.TEST_BLOCK_ENTITY.get(), TestBlockRenderer::new);
+        BlockEntityRendererProvider<StandaloneModelTest.TestBlockEntity, BlockEntityRenderState> provider = TestBlockRenderer::new;
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, rl("test"), provider);
     }
 
     private static class TestBlockRenderer implements BlockEntityRenderer<StandaloneModelTest.TestBlockEntity, BlockEntityRenderState>
