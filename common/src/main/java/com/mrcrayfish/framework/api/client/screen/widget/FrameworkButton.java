@@ -8,6 +8,7 @@ import com.mrcrayfish.framework.api.client.screen.widget.input.Action;
 import com.mrcrayfish.framework.api.client.screen.widget.input.MouseInput;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -16,9 +17,9 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -151,12 +152,12 @@ public final class FrameworkButton extends AbstractButton
             Sound sound = action.sound();
             if(sound != null)
             {
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound.value(), sound.pitch(), sound.volume()));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(sound.value()), sound.pitch(), sound.volume()));
             }
         }
         else
         {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
         }
         this.rebuildTooltip();
     }
@@ -232,13 +233,13 @@ public final class FrameworkButton extends AbstractButton
     public void playDownSound(SoundManager manager) {}
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    protected void extractContents(GuiGraphicsExtractor extractor)
     {
         this.updateActiveState();
         this.updateTooltip();
         if(this.contentRenderer != null)
         {
-            this.contentRenderer.extractContents(this, extractor, mouseX, mouseY, partialTick);
+            this.contentRenderer.extractContents(this, extractor, extractor.mouseX(), extractor.mouseY(), extractor.partialTicks());
         }
     }
 
@@ -750,7 +751,7 @@ public final class FrameworkButton extends AbstractButton
             if(texture != null)
             {
                 int alpha = ARGB.white(button.active ? 1.0F : 0.5F);
-                extractor.blitSprite(RenderPipelines.GUI_TEXTURED, texture.get(button.active, button.isHoveredOrFocused() && button.active), button.getX(), button.getY(), button.getWidth(), button.getHeight(), alpha);
+                extractor.blitSprite(GuiPipeline.TEXTURED, texture.get(button.active, button.isHovered() || button.isFocused() && button.active), button.getX(), button.getY(), button.getWidth(), button.getHeight(), alpha);
             }
 
             Label label = button.getLabel();
@@ -807,7 +808,7 @@ public final class FrameworkButton extends AbstractButton
             if(texture != null)
             {
                 int alpha = ARGB.white(button.active ? 1.0F : 0.5F);
-                extractor.blitSprite(RenderPipelines.GUI_TEXTURED, texture.get(button.active, button.isHoveredOrFocused() && button.active), button.getX(), button.getY(), button.getWidth(), button.getHeight(), alpha);
+                extractor.blitSprite(GuiPipeline.TEXTURED, texture.get(button.active, button.isHovered() || button.isFocused() && button.active), button.getX(), button.getY(), button.getWidth(), button.getHeight(), alpha);
             }
 
             Label label = button.getLabel();
@@ -830,7 +831,7 @@ public final class FrameworkButton extends AbstractButton
             int stateIconY = button.getY() + yOffset;
             int stateIconX = button.getX() + button.getWidth() - TOGGLE_SIZE - yOffset;
             int alpha = ARGB.white(button.active ? 1.0F : 0.5F);
-            extractor.blitSprite(RenderPipelines.GUI_TEXTURED, TOGGLE_SPRITES.get(this.state.get(), button.isHovered()), stateIconX, stateIconY, TOGGLE_SIZE, TOGGLE_SIZE, alpha);
+            extractor.blitSprite(GuiPipeline.TEXTURED, TOGGLE_SPRITES.get(this.state.get(), button.isHovered()), stateIconX, stateIconY, TOGGLE_SIZE, TOGGLE_SIZE, alpha);
         }
     }
 

@@ -11,9 +11,10 @@ import com.mrcrayfish.framework.util.Utils;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.DelegateUnbakedModel;
 import net.neoforged.neoforge.client.model.UnbakedModelLoader;
+import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -45,9 +46,9 @@ public class OpenModelGeometry extends DelegateUnbakedModel implements IOpenMode
         }
 
         @SubscribeEvent
-        public static void onModelRegister(ModelEvent.RegisterLoaders event)
+        public static void onModelRegister(RegisterEvent event)
         {
-            event.register(Utils.rl("open_model"), new Loader());
+            event.register(NeoForgeClientRegistries.Keys.UNBAKED_MODEL_LOADER, Utils.rl("open_model"), Loader::new);
         }
     }
 }

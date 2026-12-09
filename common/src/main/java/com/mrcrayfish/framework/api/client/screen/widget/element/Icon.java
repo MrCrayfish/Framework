@@ -1,7 +1,7 @@
 package com.mrcrayfish.framework.api.client.screen.widget.element;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 import java.util.function.Supplier;
@@ -94,7 +94,7 @@ public abstract class Icon
         @Override
         public void draw(GuiGraphicsExtractor extractor, int x, int y, int alpha, float partialTick)
         {
-            extractor.blitSprite(RenderPipelines.GUI_TEXTURED, this.resource.get(), x, y, this.width, this.height, alpha);
+            extractor.blitSprite(GuiPipeline.TEXTURED, this.resource.get(), x, y, this.width, this.height, alpha);
         }
     }
 }

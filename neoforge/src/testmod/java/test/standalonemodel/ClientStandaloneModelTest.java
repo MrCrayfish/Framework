@@ -6,6 +6,7 @@ import com.mrcrayfish.framework.api.client.model.FrameworkBakedModel;
 import com.mrcrayfish.framework.api.client.model.FrameworkModelResource;
 import com.mrcrayfish.framework.api.client.model.renderer.StandaloneModelRenderer;
 import com.mrcrayfish.framework.api.registry.RegistryContainer;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -16,7 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 @RegistryContainer(clientOnly = true)
 @Mod(value = "standalone_model_test", dist = Dist.CLIENT)
@@ -31,12 +32,13 @@ public class ClientStandaloneModelTest
 
     public ClientStandaloneModelTest(IEventBus bus)
     {
-        bus.addListener(this::onRegisterRenderers);
+        bus.addListener(ClientStandaloneModelTest::registerRenderers);
     }
 
-    private void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event)
+    public static void registerRenderers(RegisterEvent event)
     {
-        event.registerBlockEntityRenderer(StandaloneModelTest.TEST_BLOCK_ENTITY.get(), TestBlockRenderer::new);
+        BlockEntityRendererProvider<StandaloneModelTest.TestBlockEntity, BlockEntityRenderState> provider = TestBlockRenderer::new;
+        event.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER.key(), rl("test"), () -> provider);
     }
 
     public static class TestBlockRenderer implements BlockEntityRenderer<StandaloneModelTest.TestBlockEntity, BlockEntityRenderState>

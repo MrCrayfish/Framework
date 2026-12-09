@@ -9,11 +9,11 @@ import com.mrcrayfish.framework.platform.ClientServices;
 import com.mrcrayfish.framework.util.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -227,7 +227,7 @@ public class FrameworkSelectionList extends ObjectSelectionList<FrameworkSelecti
             return this.minScrollerHeight;
         int scrollAreaHeight = this.getScrollAreaHeight();
         int scrollBarHeight = (int) (Mth.square(scrollAreaHeight) / (float) this.contentHeight());
-        return Mth.clamp(scrollBarHeight, this.minScrollerHeight, scrollAreaHeight);
+        return Math.clamp(scrollBarHeight, this.minScrollerHeight, scrollAreaHeight);
     }
 
     protected int getScrollAreaHeight()
@@ -267,15 +267,15 @@ public class FrameworkSelectionList extends ObjectSelectionList<FrameworkSelecti
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    public void extractWidgetRenderState(GuiGraphicsExtractor extractor)
     {
         if(this.activeSupplier != null)
         {
             this.active = this.activeSupplier.get();
         }
-        this.extractListBackground(extractor, mouseX, mouseY, partialTick);
-        this.extractListItems(extractor, mouseX, mouseY, partialTick);
-        this.extractScrollbar(extractor, mouseX, mouseY);
+        this.extractListBackground(extractor);
+        this.extractListItems(extractor);
+        this.extractScrollbar(extractor);
     }
 
     protected int getListBackgroundWidth()
@@ -296,12 +296,12 @@ public class FrameworkSelectionList extends ObjectSelectionList<FrameworkSelecti
         // Draw outlines and background
         if(this.listBackground != null)
         {
-            extractor.blitSprite(RenderPipelines.GUI_TEXTURED, this.listBackground, this.getX(), this.getY(), this.getListBackgroundWidth(), this.getListBackgroundHeight());
+            extractor.blitSprite(GuiPipeline.TEXTURED, this.listBackground, this.getX(), this.getY(), this.getListBackgroundWidth(), this.getListBackgroundHeight());
         }
     }
 
     @Override
-    protected void extractScrollbar(GuiGraphicsExtractor extractor, int mouseX, int mouseY)
+    protected void extractScrollbar(GuiGraphicsExtractor extractor)
     {
         int maxScroll = this.maxScrollAmount();
         if(maxScroll > 0 || this.scrollBarAlwaysVisible)
@@ -317,7 +317,7 @@ public class FrameworkSelectionList extends ObjectSelectionList<FrameworkSelecti
                 int scrollBarAreaHeight = this.getHeight() - this.scrollBarContainerPadding.top() - this.scrollBarContainerPadding.bottom();
                 if(this.scrollBarStyle == ScrollBarStyle.MERGED)
                     scrollBarAreaHeight -= this.listBorder.top() + this.listPadding.top() + this.listPadding.bottom() + this.listBorder.bottom();
-                extractor.blitSprite(RenderPipelines.GUI_TEXTURED, this.scrollBarBackground, scrollBarLeft, scrollBarTop, scrollBarAreaWidth, scrollBarAreaHeight);
+                extractor.blitSprite(GuiPipeline.TEXTURED, this.scrollBarBackground, scrollBarLeft, scrollBarTop, scrollBarAreaWidth, scrollBarAreaHeight);
             }
 
             // Draw scroll bar
@@ -326,14 +326,14 @@ public class FrameworkSelectionList extends ObjectSelectionList<FrameworkSelecti
             int scrollBarEnd = scrollBarStart + this.scrollerWidth;
             int scrollBarHeight = this.getScrollbarHeight();
             int scrollBarTop = (int) (this.getScrollAreaTop() + (this.getScrollAreaHeight() - this.getScrollbarHeight()) * (this.scrollAmount() / Math.max(maxScroll, 1)));
-            boolean scrollBarHovered = ClientUtils.isPointInArea(mouseX, mouseY, scrollBarStart, scrollBarTop, this.scrollerWidth, scrollBarHeight);
+            boolean scrollBarHovered = ClientUtils.isPointInArea(extractor.mouseX(), extractor.mouseY(), scrollBarStart, scrollBarTop, this.scrollerWidth, scrollBarHeight);
             if(this.scrollerSprites != null)
             {
                 Identifier sprite = this.scrollerSprites.get(scrollBarEnabled, scrollBarHovered, this.scrolling);
                 if(sprite != null)
                 {
                     int alpha = ARGB.white(this.active ? 1.0F : 0.5F);
-                    extractor.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, scrollBarStart, scrollBarTop, scrollBarEnd - scrollBarStart, scrollBarHeight, alpha);
+                    extractor.blitSprite(GuiPipeline.TEXTURED, sprite, scrollBarStart, scrollBarTop, scrollBarEnd - scrollBarStart, scrollBarHeight, alpha);
                 }
             }
             else
@@ -346,27 +346,27 @@ public class FrameworkSelectionList extends ObjectSelectionList<FrameworkSelecti
     }
 
     @Override
-    protected void extractListItems(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    protected void extractListItems(GuiGraphicsExtractor extractor)
     {
         extractor.enableScissor(this.getRowLeft(), this.getY() + this.listBorder.top(), this.getRowRight(), this.getY() + this.getHeight() - this.listBorder.bottom());
         for(Item item : this.children())
         {
             if(item.getY() + item.getHeight() >= this.getY() && item.getY() <= this.getBottom())
             {
-                this.extractItem(extractor, mouseX, mouseY, partialTick, item);
+                this.extractItem(extractor, item);
             }
         }
         extractor.disableScissor();
     }
 
     @Override
-    protected void extractItem(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick, Item item)
+    protected void extractItem(GuiGraphicsExtractor extractor, Item item)
     {
-        boolean hovered = !this.scrolling && item.isMouseOver(mouseX, mouseY) && this.isMouseOver(mouseX, mouseY);
+        boolean hovered = !this.scrolling && item.isMouseOver(extractor.mouseX(), extractor.mouseY()) && this.isMouseOver(extractor.mouseX(), extractor.mouseY());
         boolean selected = this.getSelected() == item;
         item.setHovered(hovered);
-        item.extractBackground(this.itemSprites, extractor, mouseX, mouseY, hovered, selected);
-        item.extractContent(extractor, mouseX, mouseY, selected, partialTick);
+        item.extractBackground(this.itemSprites, extractor, extractor.mouseX(), extractor.mouseY(), hovered, selected);
+        item.extractContent(extractor, selected);
     }
 
     @Override
@@ -566,9 +566,9 @@ public class FrameworkSelectionList extends ObjectSelectionList<FrameworkSelecti
         }
 
         @Override
-        public final void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean selected, float partialTick)
+        public final void extractContent(GuiGraphicsExtractor extractor, boolean selected)
         {
-            this.extractContent(extractor, mouseX, mouseY, this.hovered, selected, partialTick);
+            this.extractContent(extractor, extractor.mouseX(), extractor.mouseY(), this.hovered, selected, extractor.partialTicks());
         }
 
         protected void extractBackground(@Nullable ItemSprites sprites, GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, boolean selected)
@@ -578,7 +578,7 @@ public class FrameworkSelectionList extends ObjectSelectionList<FrameworkSelecti
                 Identifier sprite = sprites.getSprite(true, hovered, selected);
                 if(sprite != null)
                 {
-                    extractor.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+                    extractor.blitSprite(GuiPipeline.TEXTURED, sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight());
                 }
             }
         }

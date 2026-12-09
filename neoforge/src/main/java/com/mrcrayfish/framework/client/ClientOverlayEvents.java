@@ -19,18 +19,13 @@ public final class ClientOverlayEvents
             // We do custom rendering for overlayable screens, so cancel default
             event.setCanceled(true);
 
-            // Main screen render call with a custom mouse position
-            OverlayController controller = overlayable.getOverlayController();
-            int overrideMouseX = controller.blocksInput() ? 1000000 : event.getMouseX();
-            int overrideMouseY = controller.blocksInput() ? 1000000 : event.getMouseY();
-
             GuiGraphicsExtractor graphics = event.getGuiGraphics();
             graphics.nextStratum();
-            screen.extractBackground(graphics, overrideMouseX, overrideMouseY, event.getPartialTick());
+            screen.extractBackground(graphics);
             graphics.nextStratum();
-            screen.extractRenderState(graphics, overrideMouseX, overrideMouseY, event.getPartialTick());
-            overlayable.getOverlayController().render(graphics, event.getMouseX(), event.getMouseY(), event.getPartialTick());
-            graphics.extractDeferredElements(event.getMouseX(), event.getMouseY(), event.getPartialTick());
+            screen.extractRenderState(graphics);
+            overlayable.getOverlayController().render(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+            graphics.extractDeferredElements();
         }
     }
 

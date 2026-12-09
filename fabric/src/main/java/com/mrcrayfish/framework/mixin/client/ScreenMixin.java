@@ -14,9 +14,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Screen.class)
 public class ScreenMixin
 {
-    @Inject(method = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;nextStratum()V", ordinal = 1))
-    private void frameworkAfterDrawBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick, CallbackInfo ci)
+    @Inject(method = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;nextStratum()V", ordinal = 1))
+    private void frameworkAfterDrawBackground(GuiGraphicsExtractor extractor, CallbackInfo ci)
     {
-        FrameworkScreenEvents.AFTER_EXTRACT_BACKGROUND.post().handle((Screen) (Object) this, extractor, mouseX, mouseY, partialTick);
+        FrameworkScreenEvents.AFTER_EXTRACT_BACKGROUND.post().handle((Screen) (Object) this, extractor);
     }
 }

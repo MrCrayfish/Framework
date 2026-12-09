@@ -10,6 +10,7 @@ import com.mrcrayfish.framework.util.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
@@ -17,7 +18,6 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -281,14 +281,14 @@ public final class FrameworkSelect<T> extends AbstractWidget
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    protected void extractWidgetRenderState(GuiGraphicsExtractor extractor)
     {
         this.updateActiveState();
         this.updateTooltip();
         if(this.texture != null)
         {
             float alpha = this.active ? 1.0F : 0.75F;
-            extractor.blitSprite(RenderPipelines.GUI_TEXTURED, this.texture.get(this.active, this.isHoveredOrFocused() && this.active), this.getX(), this.getY(), this.getWidth(), this.getHeight(), alpha);
+            extractor.blitSprite(GuiPipeline.TEXTURED, this.texture.get(this.active, isHovered() || isFocused() && this.active), this.getX(), this.getY(), this.getWidth(), this.getHeight(), alpha);
         }
         int textEnd = -1;
         if(this.iconFunction != null)
@@ -300,7 +300,7 @@ public final class FrameworkSelect<T> extends AbstractWidget
                 int iconX = this.getX() + this.getWidth() - icon.width() - margin;
                 int iconY = this.getY() + margin;
                 int alpha = ARGB.white(this.active ? 1.0F : 0.5F);
-                icon.draw(extractor, iconX, iconY, alpha, partialTick);
+                icon.draw(extractor, iconX, iconY, alpha, extractor.partialTicks());
                 textEnd = this.getWidth() - icon.width() - margin;
             }
         }
