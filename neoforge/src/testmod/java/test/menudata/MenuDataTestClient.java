@@ -1,13 +1,15 @@
 package test.menudata;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * Author: MrCrayfish
@@ -16,9 +18,16 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 public class MenuDataTestClient
 {
     @SubscribeEvent
-    private static void onRegisterMenuScreens(RegisterMenuScreensEvent event)
+    private static void onRegisterMenuScreens(RegisterEvent event)
     {
-        event.register(MenuDataTest.TEST_MENU.get(), TestScreen::new);
+        MenuScreens.ScreenConstructor<MenuDataTest.TestMenu, TestScreen> screenConstructor =
+                TestScreen::new;
+
+        event.register(
+                BuiltInClientRegistries.MENU_SCREEN.key(),
+                MenuDataTest.TEST_MENU.getId(),
+                () -> screenConstructor
+        );
     }
 
     public static class TestScreen extends AbstractContainerScreen<MenuDataTest.TestMenu>

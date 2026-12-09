@@ -3,6 +3,8 @@ package test.openmodeldata;
 import com.mrcrayfish.framework.api.client.FrameworkClientAPI;
 import com.mrcrayfish.framework.api.serialize.DataObject;
 import com.mrcrayfish.framework.api.serialize.DataType;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -26,8 +28,8 @@ public class ClientOpenModelDataTest
     }
 
     @SubscribeEvent
-    private static void onRegisterItemTintSource(RegisterColorHandlersEvent.ItemTintSources event)
+    private static void onRegisterItemTintSource(RegisterColorHandlersEvent event)
     {
-        event.register(TestTintSource.ID, TestTintSource.MAP_CODEC);
+        Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, TestTintSource.ID, TestTintSource.MAP_CODEC);
     }
 }
