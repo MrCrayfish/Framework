@@ -166,7 +166,7 @@ public class FrameworkStepper<T> extends AbstractContainerWidget
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    protected void extractWidgetRenderState(GuiGraphicsExtractor extractor)
     {
         if(this.activeSupplier != null)
         {
@@ -174,7 +174,7 @@ public class FrameworkStepper<T> extends AbstractContainerWidget
         }
         this.children().forEach(listener -> {
             if(listener instanceof AbstractWidget widget) {
-                widget.extractRenderState(extractor, mouseX, mouseY, partialTick);
+                widget.extractRenderState(extractor);
             }
         });
     }
@@ -824,7 +824,7 @@ public class FrameworkStepper<T> extends AbstractContainerWidget
     {
         private IntController(Integer minValue, Integer maxValue, Integer step, Integer bigStep, Integer initialValue, @Nullable Consumer<Integer> callback)
         {
-            super(minValue, maxValue, step, bigStep, initialValue, callback, Ints::tryParse, value -> Integer.toString(value), Integer::compare, Mth::clamp);
+            super(minValue, maxValue, step, bigStep, initialValue, callback, Ints::tryParse, value -> Integer.toString(value), Integer::compare, Math::clamp);
         }
 
         @Override
@@ -839,7 +839,7 @@ public class FrameworkStepper<T> extends AbstractContainerWidget
     {
         private LongController(Long minValue, Long maxValue, Long step, Long bigStep, Long initialValue, @Nullable Consumer<Long> callback)
         {
-            super(minValue, maxValue, step, bigStep, initialValue, callback, Longs::tryParse, value -> Long.toString(value), Long::compare, Mth::clamp);
+            super(minValue, maxValue, step, bigStep, initialValue, callback, Longs::tryParse, value -> Long.toString(value), Long::compare, Math::clamp);
         }
 
         @Override
@@ -856,7 +856,7 @@ public class FrameworkStepper<T> extends AbstractContainerWidget
 
         private FloatController(Float minValue, Float maxValue, Float step, Float bigStep, Float initialValue, @Nullable Consumer<Float> callback, DecimalFormat formatter)
         {
-            super(minValue, maxValue, step, bigStep, initialValue, callback, Floats::tryParse, value -> Float.toString(value), Double::compare, Mth::clamp);
+            super(minValue, maxValue, step, bigStep, initialValue, callback, Floats::tryParse, value -> Float.toString(value), Double::compare, Math::clamp);
             this.formatter = formatter;
         }
 
@@ -880,7 +880,7 @@ public class FrameworkStepper<T> extends AbstractContainerWidget
 
         private DoubleController(Double minValue, Double maxValue, Double step, Double bigStep, Double initialValue, @Nullable Consumer<Double> callback, DecimalFormat formatter)
         {
-            super(minValue, maxValue, step, bigStep, initialValue, callback, Doubles::tryParse, value -> Double.toString(value), Double::compare, Mth::clamp);
+            super(minValue, maxValue, step, bigStep, initialValue, callback, Doubles::tryParse, value -> Double.toString(value), Double::compare, Math::clamp);
             this.formatter = formatter;
         }
 

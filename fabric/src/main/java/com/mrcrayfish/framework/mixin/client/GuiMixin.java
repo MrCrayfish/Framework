@@ -37,26 +37,29 @@ public class GuiMixin
         }
     }
 
-    @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
-    private void onRenderScreen(Screen screen, GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick, Operation<Void> operation)
+    @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+    private void onRenderScreen(Screen screen, GuiGraphicsExtractor extractor, Operation<Void> operation)
     {
-        if(screen instanceof Overlayable overlayable)
+        if(!(screen instanceof Overlayable overlayable))
         {
-            // Main screen render call with a custom mouse position
-            OverlayController controller = overlayable.getOverlayController();
-            int overrideMouseX = controller.blocksInput() ? 1000000 : mouseX;
-            int overrideMouseY = controller.blocksInput() ? 1000000 : mouseY;
+            operation.call(screen, extractor);
+            return;
+        }
 
+        OverlayController controller = overlayable.getOverlayController();
+        Runnable renderScreen = () -> {
             extractor.nextStratum();
-            screen.extractBackground(extractor, overrideMouseX, overrideMouseY, partialTick);
+            screen.extractBackground(extractor);
             extractor.nextStratum();
-            screen.extractRenderState(extractor, overrideMouseX, overrideMouseY, partialTick);
-            overlayable.getOverlayController().render(extractor, mouseX, mouseY, partialTick);
-            extractor.extractDeferredElements(mouseX, mouseY, partialTick);
-        }
+            screen.extractRenderState(extractor);
+        };
+
+        if(controller.blocksInput())
+            extractor.extractWithoutMouse(renderScreen);
         else
-        {
-            operation.call(screen, extractor, mouseX, mouseY, partialTick);
-        }
+            renderScreen.run();
+
+        controller.render(extractor, extractor.mouseX(), extractor.mouseY(), extractor.partialTicks());
+        extractor.extractDeferredElements();
     }
 }
