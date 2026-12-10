@@ -5,6 +5,7 @@ import com.mrcrayfish.framework.api.client.screen.widget.layout.Border;
 import com.mrcrayfish.framework.api.client.screen.widget.layout.Padding;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
@@ -13,7 +14,6 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -157,7 +157,7 @@ public final class FrameworkEditBox extends AbstractContainerWidget
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+    protected void extractWidgetRenderState(GuiGraphicsExtractor extractor)
     {
         if(this.activeSupplier != null)
         {
@@ -169,9 +169,9 @@ public final class FrameworkEditBox extends AbstractContainerWidget
         {
             int alpha = ARGB.white(this.editBox.isActive() ? 1.0F : 0.5F);
             Identifier background = this.background.get(this.editBox.isActive(), this.editBox.isFocused());
-            extractor.blitSprite(RenderPipelines.GUI_TEXTURED, background, this.getX(), this.getY(), this.getWidth(), this.getHeight(), alpha);
+            extractor.blitSprite(GuiPipeline.TEXTURED, background, this.getX(), this.getY(), this.getWidth(), this.getHeight(), alpha);
         }
-        this.layout.visitWidgets(widget -> widget.extractRenderState(extractor, mouseX, mouseY, partialTick));
+        this.layout.visitWidgets(widget -> widget.extractRenderState(extractor));
     }
 
     @Override
@@ -709,11 +709,11 @@ public final class FrameworkEditBox extends AbstractContainerWidget
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
+        protected void extractWidgetRenderState(GuiGraphicsExtractor extractor)
         {
             int iconX = this.getX() + (this.getWidth() - this.icon.width()) / 2;
             int iconY = this.getY() + (this.getHeight() - this.icon.height()) / 2;
-            this.icon.draw(extractor, iconX, iconY, ARGB.white(1.0F), partialTick);
+            this.icon.draw(extractor, iconX, iconY, ARGB.white(1.0F), extractor.partialTicks());
         }
 
         @Override

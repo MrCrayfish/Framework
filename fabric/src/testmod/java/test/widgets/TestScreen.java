@@ -195,7 +195,7 @@ public class TestScreen extends FrameworkScreen
         }
 
         @Override
-        protected void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, boolean selected, float partialTick)
+        protected void extractContent(GuiGraphicsExtractor extractor, boolean hovered, boolean selected)
         {
             int textY = this.getContentY() + (this.getContentHeight() - 8) / 2;
             extractor.text(Minecraft.getInstance().font, this.text, this.getContentX() + 5, textY, 0xFFFFFFFF);
@@ -218,13 +218,13 @@ public class TestScreen extends FrameworkScreen
         }
 
         @Override
-        protected void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, boolean selected, float partialTick)
+        protected void extractContent(GuiGraphicsExtractor extractor, boolean hovered, boolean selected)
         {
             int textY = this.getContentY() + (this.getContentHeight() - 8) / 2;
             extractor.centeredText(Minecraft.getInstance().font, this.text, this.getContentX() + this.getContentWidth() / 2, textY, 0xFFFFFFFF);
         }
 
         @Override
-        protected void extractBackground(FrameworkSelectionList.@Nullable ItemSprites sprites, GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, boolean selected) {}
+        protected void extractBackground(FrameworkSelectionList.@Nullable ItemSprites sprites, GuiGraphicsExtractor extractor, boolean hovered, boolean selected) {}
     }
 }

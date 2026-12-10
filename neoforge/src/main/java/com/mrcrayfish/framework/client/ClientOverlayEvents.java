@@ -21,17 +21,28 @@ public final class ClientOverlayEvents
 
             // Main screen render call with a custom mouse position
             OverlayController controller = overlayable.getOverlayController();
-            int overrideMouseX = controller.blocksInput() ? 1000000 : event.getMouseX();
-            int overrideMouseY = controller.blocksInput() ? 1000000 : event.getMouseY();
-
             GuiGraphicsExtractor graphics = event.getGuiGraphics();
-            graphics.nextStratum();
-            screen.extractBackground(graphics, overrideMouseX, overrideMouseY, event.getPartialTick());
-            graphics.nextStratum();
-            screen.extractRenderState(graphics, overrideMouseX, overrideMouseY, event.getPartialTick());
-            overlayable.getOverlayController().render(graphics, event.getMouseX(), event.getMouseY(), event.getPartialTick());
-            graphics.extractDeferredElements(event.getMouseX(), event.getMouseY(), event.getPartialTick());
+            if(controller.blocksInput())
+            {
+                graphics.extractWithoutMouse(() -> {
+                    this.extractOverlay(screen, graphics, overlayable);
+                });
+            }
+            else
+            {
+                this.extractOverlay(screen, graphics, overlayable);
+            }
         }
+    }
+
+    private void extractOverlay(Screen screen, GuiGraphicsExtractor extractor, Overlayable overlayable)
+    {
+        extractor.nextStratum();
+        screen.extractBackground(extractor);
+        extractor.nextStratum();
+        screen.extractRenderState(extractor);
+        overlayable.getOverlayController().render(extractor, extractor.mouseX(), extractor.mouseY(), extractor.partialTicks());
+        extractor.extractDeferredElements();
     }
 
     @SubscribeEvent

@@ -62,7 +62,7 @@ public final class Registration
                 fireRegisteredEvent(network);
             }
         });
-        TaskRunner.runIf(Environment.CLIENT, () -> ClientRegistration::init);
+        TaskRunner.runIf(Environment.CLIENT, () -> () -> ClientRegistration.init(REGISTRY_ENTRIES));
         Services.REGISTRATION.init();
     }
 

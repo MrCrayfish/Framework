@@ -1,0 +1,34 @@
+package com.mrcrayfish.framework.api.client.registry;
+
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
+
+public sealed class FrameworkRenderPipeline
+{
+    static Simple simple(RenderPipeline pipeline, RenderPassLayout... layouts)
+    {
+        return new Simple(pipeline, layouts);
+    }
+
+    public static final class Simple extends FrameworkRenderPipeline
+    {
+        private final RenderPipeline pipeline;
+        private final RenderPassLayout[] layouts;
+
+        private Simple(RenderPipeline pipeline, RenderPassLayout... layouts)
+        {
+            this.pipeline = pipeline;
+            this.layouts = layouts;
+        }
+
+        public RenderPipeline pipeline()
+        {
+            return this.pipeline;
+        }
+
+        public RenderPassLayout[] layouts()
+        {
+            return this.layouts;
+        }
+    }
+}

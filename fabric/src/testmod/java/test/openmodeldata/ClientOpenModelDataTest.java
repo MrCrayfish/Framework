@@ -18,7 +18,7 @@ public class ClientOpenModelDataTest implements ClientModInitializer
     @Override
     public void onInitializeClient()
     {
-        ItemTintSources.ID_MAPPER.put(Identifier.fromNamespaceAndPath("framework_test", "tint"), TestTintSource.MAP_CODEC);
+        //ItemTintSources.ID_MAPPER.put(Identifier.fromNamespaceAndPath("framework_test", "tint"), TestTintSource.MAP_CODEC);
         BlockColorRegistry.register(List.of(state -> {
             DataObject object = FrameworkClientAPI.getOpenModelData(state);
             return DataHelper.getIntOrDefault(object, "tint", -1);

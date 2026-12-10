@@ -85,7 +85,7 @@ public class WrappedRegistry<T> implements Iterable<T>
     }
 
     @ApiStatus.Internal
-    RegistryProxy<T> getProxy()
+    public RegistryProxy<T> getProxy()
     {
         if(this.proxy == null)
             throw new IllegalStateException("Registry not created yet");
@@ -102,7 +102,8 @@ public class WrappedRegistry<T> implements Iterable<T>
     @ApiStatus.Internal
     public static <T> WrappedRegistry<T> wrapVanilla(Registry<@NotNull T> registry)
     {
-        ResourceKey<@NotNull Registry<@NotNull T>> key = ResourceKey.createRegistryKey(registry.key().identifier());
+        ResourceKey<? extends @NotNull Registry<@NotNull T>> id = registry.key();
+        ResourceKey<@NotNull Registry<@NotNull T>> key = ResourceKey.createRegistryKey(id.registry(), id.identifier());
         WrappedRegistry<T> wrapped = new WrappedRegistry<>(key);
         wrapped.proxy = VanillaRegistryProxy.wrap(registry);
         return wrapped;

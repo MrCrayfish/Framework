@@ -8,7 +8,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mrcrayfish.framework.api.registry.FrameworkRegistry;
 import com.mrcrayfish.framework.api.registry.RegistryContainer;
 import com.mrcrayfish.framework.api.registry.RegistryEntry;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.commands.ParseContext;
+import net.minecraft.commands.arguments.HexColorArgument;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -47,6 +49,7 @@ import net.neoforged.fml.LogicalSide;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Author: MrCrayfish
@@ -65,7 +68,7 @@ public class RegistryTest
     public static final RegistryEntry<Block> MY_AWESOME_BLOCK_WITH_ITEM = RegistryEntry.blockWithItem(rl("awesome_block_with_item"), Block::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS));
     public static final RegistryEntry<Block> MY_AWESOME_BLOCK_WITH_CUSTOM_ITEM = RegistryEntry.blockWithItem(rl("awesome_block_with_custom_item"), Block::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS), BlockItem::new, () -> new Item.Properties().stacksTo(1));
     public static final RegistryEntry<BlockEntityType<AwesomeBlockEntity>> MY_AWESOME_BLOCK_ENTITY = RegistryEntry.blockEntity(rl("awesome_block_entity"), AwesomeBlockEntity::new, () -> new Block[]{MY_AWESOME_BLOCK.get()});
-    public static final RegistryEntry<SingletonArgumentInfo<AwesomeArgument>> MY_AWESOME_COMMAND_ARGUMENT_TYPE = RegistryEntry.commandArgumentType(rl("awesome_command_argument_type"), AwesomeArgument.class, () -> SingletonArgumentInfo.contextFree(AwesomeArgument::awesome));
+    public static final RegistryEntry<SerializableArgument.Type<AwesomeArgument>> MY_AWESOME_COMMAND_ARGUMENT_TYPE = RegistryEntry.commandArgumentType(rl("awesome_command_argument_type"), () -> AwesomeArgument.TYPE);
     public static final RegistryEntry<CreativeModeTab> MY_AWESOME_CREATIVE_TAB = RegistryEntry.creativeModeTab(rl("tab"), builder -> {
         builder.title(Component.literal("Creative tabs are pretty cool!"));
         builder.icon(() -> new ItemStack(Items.STICK));
@@ -118,17 +121,26 @@ public class RegistryTest
 
     public record AwesomeHolder(int i) {}
 
-    public static class AwesomeArgument implements ArgumentType<AwesomeHolder>
+    public static class AwesomeArgument implements SerializableArgument<@NotNull AwesomeHolder>
     {
+        private static final AwesomeArgument INSTANCE = new AwesomeArgument();
+        public static final SerializableArgument.Type<@NotNull AwesomeArgument> TYPE = SerializableArgument.singletonType(INSTANCE); ;
+
         public static AwesomeArgument awesome()
         {
             return new AwesomeArgument();
         }
 
         @Override
-        public AwesomeHolder parse(StringReader reader) throws CommandSyntaxException
+        public AwesomeHolder parse(StringReader reader, ParseContext context) throws CommandSyntaxException
         {
             return new AwesomeHolder(reader.readInt());
+        }
+
+        @Override
+        public Type<? extends @NotNull SerializableArgument<@NotNull AwesomeHolder>> type()
+        {
+            return TYPE;
         }
     }
 

@@ -36,7 +36,8 @@
     "custom": {
         "framework": {
             "containers": [
-                "com.mrcrayfish.framework.network"
+                "com.mrcrayfish.framework.network",
+                "com.mrcrayfish.framework.client"
             ]
         }
     }

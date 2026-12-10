@@ -1,10 +1,10 @@
 package com.mrcrayfish.framework.client;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mrcrayfish.framework.Constants;
 import com.mrcrayfish.framework.Registration;
 import com.mrcrayfish.framework.api.LogicalEnvironment;
 import com.mrcrayfish.framework.api.client.model.NeoForgeModelResource;
+import com.mrcrayfish.framework.api.client.registry.FrameworkRenderPipeline;
 import com.mrcrayfish.framework.api.util.TaskRunner;
 import com.mrcrayfish.framework.client.model.FrameworkBlockStateModel;
 import com.mrcrayfish.framework.client.model.FrameworkItemModel;
@@ -18,12 +18,16 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.neoforged.neoforge.client.model.standalone.UnbakedStandaloneModel;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
+import java.util.Objects;
 import java.util.function.BiConsumer;
 
 /**
@@ -67,7 +71,7 @@ public final class ClientFrameworkNeoForge
         consumer.accept(key.standaloneKey(), key.unbakedModel());
     }
 
-    @SubscribeEvent
+    /*@SubscribeEvent
     private static void onRegisterItemModels(RegisterItemModelsEvent event)
     {
         event.register(FrameworkItemModel.ID, FrameworkItemModel.Unbaked.MAP_CODEC);
@@ -77,12 +81,18 @@ public final class ClientFrameworkNeoForge
     private static void onRegisterItemModels(RegisterBlockStateModels event)
     {
         event.registerModel(FrameworkBlockStateModel.ID, NeoForgeFrameworkBlockStateModel.Unbaked.MAP_CODEC);
-    }
+    }*/
 
     @SubscribeEvent
     private static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event)
     {
-        Services.REGISTRATION.getRegistryObjects(RenderPipeline.class).forEach(event::registerPipeline);
+        Services.REGISTRATION.getRegistryObjects(FrameworkRenderPipeline.class).forEach(pipeline -> {
+            if(Objects.requireNonNull(pipeline) instanceof FrameworkRenderPipeline.Simple s) {
+                event.registerStaticPipeline(s.pipeline(), s.layouts());
+                return;
+            }
+            throw new IllegalStateException("Unexpected value: " + pipeline);
+        });
     }
 
     @SubscribeEvent

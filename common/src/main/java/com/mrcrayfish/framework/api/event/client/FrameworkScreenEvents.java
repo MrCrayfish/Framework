@@ -18,16 +18,16 @@ public final class FrameworkScreenEvents
         listeners.forEach(listener -> listener.handle(screen, widgets, add, remove));
     });
 
-    public static final FrameworkEvent<BeforeExtract> BEFORE_EXTRACT = new FrameworkEvent<>(listeners -> ((screen, poseStack, mouseX, mouseY, partialTick) -> {
-        listeners.forEach(listener -> listener.handle(screen, poseStack, mouseX, mouseY, partialTick));
+    public static final FrameworkEvent<BeforeExtract> BEFORE_EXTRACT = new FrameworkEvent<>(listeners -> ((screen, extractor) -> {
+        listeners.forEach(listener -> listener.handle(screen, extractor));
     }));
 
-    public static final FrameworkEvent<AfterExtract> AFTER_EXTRACT = new FrameworkEvent<>(listeners -> ((screen, poseStack, mouseX, mouseY, partialTick) -> {
-        listeners.forEach(listener -> listener.handle(screen, poseStack, mouseX, mouseY, partialTick));
+    public static final FrameworkEvent<AfterExtract> AFTER_EXTRACT = new FrameworkEvent<>(listeners -> ((screen, extractor) -> {
+        listeners.forEach(listener -> listener.handle(screen, extractor));
     }));
 
-    public static final FrameworkEvent<AfterExtractBackground> AFTER_EXTRACT_BACKGROUND = new FrameworkEvent<>(listeners -> (screen, stack, mouseX, mouseY, partialTick) -> {
-        listeners.forEach(listener -> listener.handle(screen, stack, mouseX, mouseY, partialTick));
+    public static final FrameworkEvent<AfterExtractBackground> AFTER_EXTRACT_BACKGROUND = new FrameworkEvent<>(listeners -> (screen, extractor) -> {
+        listeners.forEach(listener -> listener.handle(screen, extractor));
     });
 
     public static final FrameworkEvent<Opened> OPENED = new FrameworkEvent<>(listeners -> (screen) -> {
@@ -47,19 +47,19 @@ public final class FrameworkScreenEvents
     @FunctionalInterface
     public interface BeforeExtract
     {
-        void handle(Screen screen, GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick);
+        void handle(Screen screen, GuiGraphicsExtractor extractor);
     }
 
     @FunctionalInterface
     public interface AfterExtract
     {
-        void handle(Screen screen, GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick);
+        void handle(Screen screen, GuiGraphicsExtractor extractor);
     }
 
     @FunctionalInterface
     public interface AfterExtractBackground
     {
-        void handle(Screen screen, GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick);
+        void handle(Screen screen, GuiGraphicsExtractor extractor);
     }
 
     @FunctionalInterface

@@ -14,6 +14,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.DelegateUnbakedModel;
 import net.neoforged.neoforge.client.model.UnbakedModelLoader;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -35,19 +36,12 @@ public class OpenModelGeometry extends DelegateUnbakedModel implements IOpenMode
         return this.data;
     }
 
-    @EventBusSubscriber(modid = Constants.MOD_ID, value = Dist.CLIENT)
-    public static class Loader implements UnbakedModelLoader<OpenModelGeometry>
+    public static class Loader implements UnbakedModelLoader<@NotNull OpenModelGeometry>
     {
         @Override
         public OpenModelGeometry read(JsonObject object, JsonDeserializationContext context) throws JsonParseException
         {
             return new OpenModelGeometry(OpenBlockModel.Deserializer.INSTANCE.deserialize(object, OpenBlockModel.class, context), DataObject.convertNonNull(object.get("data")));
-        }
-
-        @SubscribeEvent
-        public static void onModelRegister(ModelEvent.RegisterLoaders event)
-        {
-            event.register(Utils.rl("open_model"), new Loader());
         }
     }
 }

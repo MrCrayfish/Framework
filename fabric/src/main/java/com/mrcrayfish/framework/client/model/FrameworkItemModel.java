@@ -65,7 +65,8 @@ public final class FrameworkItemModel extends CuboidItemModelWrapper implements 
             FrameworkBakedModel model = FrameworkBakedModel.BAKER.bake(resolvedModel, baker);
             QuadCollection quads = model.quads();
             ModelRenderProperties properties = ModelRenderProperties.fromResolvedModel(baker, resolvedModel, textureSlots);
-            return new FrameworkItemModel(quads, this.tints, properties, transformation, model.getData());
+            Matrix4fc modelTransform = Transformation.compose(transformation, this.transformation);
+            return new FrameworkItemModel(quads, this.tints, properties, modelTransform, model.getData());
         }
 
         @Override

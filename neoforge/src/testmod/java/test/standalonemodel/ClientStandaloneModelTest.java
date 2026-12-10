@@ -5,11 +5,13 @@ import com.mojang.math.Axis;
 import com.mrcrayfish.framework.api.client.model.FrameworkBakedModel;
 import com.mrcrayfish.framework.api.client.model.FrameworkModelResource;
 import com.mrcrayfish.framework.api.client.model.renderer.StandaloneModelRenderer;
+import com.mrcrayfish.framework.api.client.registry.ClientRegistryEntry;
 import com.mrcrayfish.framework.api.registry.RegistryContainer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -19,7 +21,6 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 @RegistryContainer(clientOnly = true)
-@Mod(value = "standalone_model_test", dist = Dist.CLIENT)
 public class ClientStandaloneModelTest
 {
     private static Identifier rl(String name)
@@ -28,16 +29,7 @@ public class ClientStandaloneModelTest
     }
 
     public static final FrameworkModelResource<FrameworkBakedModel> CUSTOM_MODEL = FrameworkModelResource.create(rl("special/custom_model"));
-
-    public ClientStandaloneModelTest(IEventBus bus)
-    {
-        bus.addListener(this::onRegisterRenderers);
-    }
-
-    private void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event)
-    {
-        event.registerBlockEntityRenderer(StandaloneModelTest.TEST_BLOCK_ENTITY.get(), TestBlockRenderer::new);
-    }
+    public static final ClientRegistryEntry<BlockEntityRendererProvider<StandaloneModelTest.TestBlockEntity, BlockEntityRenderState>> TEST_BLOCK_RENDERER = ClientRegistryEntry.blockEntityRendererProvider(StandaloneModelTest.TEST_BLOCK_ENTITY, () -> TestBlockRenderer::new);
 
     public static class TestBlockRenderer implements BlockEntityRenderer<StandaloneModelTest.TestBlockEntity, BlockEntityRenderState>
     {

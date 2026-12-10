@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mrcrayfish.framework.api.menu.IMenuData;
 import com.mrcrayfish.framework.platform.Services;
 import com.mrcrayfish.framework.registry.RegisterConsumer;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -52,30 +52,31 @@ import java.util.function.*;
 /**
  * Author: MrCrayfish
  */
-public sealed class RegistryEntry<T> permits BlockRegistryEntry, CustomStatRegistryEntry
+@ApiStatus.NonExtendable
+public class RegistryEntry<T>
 {
     protected final WrappedRegistry<T> registry;
     protected final ResourceKey<@NotNull T> key;
     protected final Supplier<T> valueSupplier;
 
     @SuppressWarnings("unchecked")
-    RegistryEntry(Registry<?> registry, Identifier key, Supplier<T> valueSupplier)
+    protected RegistryEntry(Registry<?> registry, Identifier key, Supplier<T> valueSupplier)
     {
         this((WrappedRegistry<T>) WrappedRegistry.wrapVanilla(registry), key, valueSupplier);
     }
 
     @SuppressWarnings("unchecked")
-    RegistryEntry(Registry<?> registry, ResourceKey<?> key, Supplier<T> valueSupplier)
+    protected RegistryEntry(Registry<?> registry, ResourceKey<?> key, Supplier<T> valueSupplier)
     {
         this((WrappedRegistry<T>) WrappedRegistry.wrapVanilla(registry), (ResourceKey<@NotNull T>) key, valueSupplier);
     }
 
-    RegistryEntry(WrappedRegistry<T> registry, Identifier key, Supplier<T> valueSupplier)
+    protected RegistryEntry(WrappedRegistry<T> registry, Identifier key, Supplier<T> valueSupplier)
     {
         this(registry, ResourceKey.create(registry.getKey(), key), valueSupplier);
     }
 
-    RegistryEntry(WrappedRegistry<T> registry, ResourceKey<@NotNull T> key, Supplier<T> valueSupplier)
+    protected RegistryEntry(WrappedRegistry<T> registry, ResourceKey<@NotNull T> key, Supplier<T> valueSupplier)
     {
         this.registry = registry;
         this.key = key;
@@ -83,7 +84,7 @@ public sealed class RegistryEntry<T> permits BlockRegistryEntry, CustomStatRegis
     }
 
     private T instance;
-    private Holder<@NotNull T> holder;
+    protected Holder<@NotNull T> holder;
 
     public T get()
     {
@@ -235,14 +236,19 @@ public sealed class RegistryEntry<T> permits BlockRegistryEntry, CustomStatRegis
         return new RegistryEntry<>(BuiltInRegistries.BLOCK_ENTITY_TYPE, key, () -> Services.REGISTRATION.createBlockEntityType(blockEntityFactory, validBlocks));
     }
 
-    public static <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<@NotNull A>, I extends ArgumentTypeInfo<@NotNull A, @NotNull T>> RegistryEntry<I> commandArgumentType(Identifier id, Class<A> argumentTypeClass, Supplier<I> argumentTypeFactory)
+    public static <A extends SerializableArgument<?>> RegistryEntry<SerializableArgument.Type<@NotNull A>> commandArgumentType(Identifier id, MapCodec<@NotNull A> codec, StreamCodec<@NotNull RegistryFriendlyByteBuf, @NotNull A> streamCodec)
     {
-        return commandArgumentType(ResourceKey.create(Registries.COMMAND_ARGUMENT_TYPE, id), argumentTypeClass, argumentTypeFactory);
+        return commandArgumentType(ResourceKey.create(Registries.COMMAND_ARGUMENT_TYPE, id), codec, streamCodec);
     }
 
-    public static <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<@NotNull A>, I extends ArgumentTypeInfo<@NotNull A, @NotNull T>> RegistryEntry<I> commandArgumentType(ResourceKey<@NotNull ArgumentTypeInfo<?, ?>> key, Class<A> argumentTypeClass, Supplier<I> argumentTypeFactory)
+    public static <A extends SerializableArgument<?>> RegistryEntry<SerializableArgument.Type<@NotNull A>> commandArgumentType(ResourceKey<SerializableArgument.@NotNull Type<?>> key, MapCodec<@NotNull A> codec, StreamCodec<@NotNull RegistryFriendlyByteBuf, @NotNull A> streamCodec)
     {
-        return new RegistryEntry<>(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, key, () -> Services.REGISTRATION.createArgumentTypeInfo(argumentTypeClass, argumentTypeFactory));
+        return new RegistryEntry<>(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, key, () -> new SerializableArgument.Type<>(codec, streamCodec));
+    }
+
+    public static <A extends SerializableArgument<?>> RegistryEntry<SerializableArgument.Type<@NotNull A>> commandArgumentType(Identifier id, Supplier<SerializableArgument.Type<@NotNull A>> supplier)
+    {
+        return new RegistryEntry<>(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, ResourceKey.create(Registries.COMMAND_ARGUMENT_TYPE, id), supplier);
     }
 
     public static RegistryEntry<CreativeModeTab> creativeModeTab(Identifier id, Consumer<CreativeModeTab.Builder> builderConsumer)

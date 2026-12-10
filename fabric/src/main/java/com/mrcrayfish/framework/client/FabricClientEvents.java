@@ -46,11 +46,11 @@ public class FabricClientEvents implements ClientModInitializer
             FrameworkScreenEvents.INIT.post().handle(screen, Collections.unmodifiableList(widgets), widgets::add, widgets::remove);
         });
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.beforeExtract(screen).register((screen1, poseStack, mouseX, mouseY, partialTick) -> {
-                FrameworkScreenEvents.BEFORE_EXTRACT.post().handle(screen1, poseStack, mouseX, mouseY, partialTick);
+            net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.beforeExtract(screen).register((screen1, extractor) -> {
+                FrameworkScreenEvents.BEFORE_EXTRACT.post().handle(screen1, extractor);
             });
-            net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterExtract(screen).register((screen1, poseStack, mouseX, mouseY, partialTick) -> {
-                FrameworkScreenEvents.AFTER_EXTRACT.post().handle(screen1, poseStack, mouseX, mouseY, partialTick);
+            net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterExtract(screen).register((screen1, poseStack) -> {
+                FrameworkScreenEvents.AFTER_EXTRACT.post().handle(screen1, poseStack);
             });
         });
 
