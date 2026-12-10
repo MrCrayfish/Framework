@@ -108,6 +108,11 @@ public class RegistryEntry<T>
         return this.instance;
     }
 
+    public WrappedRegistry<T> getRegistry()
+    {
+        return this.registry;
+    }
+
     public ResourceKey<@NotNull Registry<@NotNull T>> getRegistryKey()
     {
         return this.registry.getKey();

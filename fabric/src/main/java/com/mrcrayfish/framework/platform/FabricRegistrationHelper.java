@@ -19,6 +19,7 @@ import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityT
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.metadata.CustomValue;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -74,9 +75,9 @@ public class FabricRegistrationHelper implements IRegistrationHelper
         // Register all entries
         Registration.getSortedRegistryEntries().forEach(entry -> {
             entry.register((registryKey, name, valueSupplier) -> {
-                Registry registry = BuiltInRegistries.REGISTRY.getValue(registryKey.identifier());
-                if(registry == null)
-                    throw new NullPointerException("Registry not found: " + registryKey);
+                var proxy = entry.getRegistry().getProxy();
+                if(!(proxy instanceof VanillaRegistryProxy(Registry registry)))
+                    throw new IllegalStateException("Unknown registry proxy for Fabric");
                 Registry.register(registry, name.identifier(), valueSupplier.get());
             });
         });
