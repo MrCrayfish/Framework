@@ -5,7 +5,7 @@ import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 
 public sealed class FrameworkRenderPipeline
 {
-    static Simple simple(RenderPipeline pipeline, RenderPassLayout... layouts)
+    public static Simple simple(RenderPipeline pipeline, RenderPassLayout... layouts)
     {
         return new Simple(pipeline, layouts);
     }
