@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -288,6 +289,16 @@ public class RegistryEntry<T>
     public static <T> RegistryEntry<DataComponentType<@NotNull T>> dataComponentType(ResourceKey<@NotNull DataComponentType<?>> key, UnaryOperator<DataComponentType.Builder<@NotNull T>> builderOperator)
     {
         return new RegistryEntry<>(BuiltInRegistries.DATA_COMPONENT_TYPE, key, () -> builderOperator.apply(DataComponentType.builder()).build());
+    }
+
+    public static <T extends DispenseBehavior> RegistryEntry<MapCodec<@NotNull T>> dispenseBehaviourType(Identifier id, Supplier<MapCodec<@NotNull T>> supplier)
+    {
+        return dispenseBehaviourType(ResourceKey.create(Registries.DISPENSE_BEHAVIOR_TYPE, id), supplier);
+    }
+
+    public static <T extends DispenseBehavior> RegistryEntry<MapCodec<@NotNull T>> dispenseBehaviourType(ResourceKey<@NotNull MapCodec<? extends @NotNull DispenseBehavior>> key, Supplier<MapCodec<@NotNull T>> supplier)
+    {
+        return new RegistryEntry<>(BuiltInRegistries.DISPENSE_BEHAVIOR_TYPE, key, supplier);
     }
 
     public static <T> RegistryEntry<DataComponentType<@NotNull T>> enchantmentEffectComponentType(Identifier id, UnaryOperator<DataComponentType.Builder<@NotNull T>> builderOperator)
