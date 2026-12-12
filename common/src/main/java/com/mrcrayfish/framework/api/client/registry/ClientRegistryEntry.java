@@ -3,12 +3,15 @@ package com.mrcrayfish.framework.api.client.registry;
 import com.mojang.serialization.MapCodec;
 import com.mrcrayfish.framework.api.registry.RegistryEntry;
 import com.mrcrayfish.framework.api.registry.WrappedRegistry;
+import com.mrcrayfish.framework.platform.ClientServices;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -29,6 +32,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 @ApiStatus.NonExtendable
@@ -86,9 +91,11 @@ public class ClientRegistryEntry<T> extends RegistryEntry<T>
         return new ClientRegistryEntry<>(BuiltInClientRegistries.PARTICLE_PROVIDER, entry.getId(), factory);
     }
 
-    public static <T extends ParticleOptions> ClientRegistryEntry<ParticleProvider<@NotNull T>> particleProvider(Identifier id, Supplier<ParticleProvider<@NotNull T>> factory)
+    public static <T extends ParticleOptions, P extends ParticleType<@NotNull T>> ClientRegistryEntry<ParticleProvider<@NotNull T>> particleProvider(RegistryEntry<P> entry, Function<SpriteSet, ParticleProvider<@NotNull T>> factory)
     {
-        return new ClientRegistryEntry<>(BuiltInClientRegistries.PARTICLE_PROVIDER, id, factory);
+        return new ClientRegistryEntry<>(BuiltInClientRegistries.PARTICLE_PROVIDER, entry.getId(), () -> {
+            return ClientServices.CLIENT.createParticleProvider(entry, factory);
+        });
     }
 
     public static <T, U extends SpecialModelRenderer.Unbaked<@NotNull T>> ClientRegistryEntry<MapCodec<@NotNull U>> specialModelRendererType(Identifier id, Supplier<MapCodec<@NotNull U>> factory)

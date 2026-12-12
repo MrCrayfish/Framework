@@ -6,16 +6,25 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mrcrayfish.framework.api.client.model.FrameworkModelBaker;
 import com.mrcrayfish.framework.api.client.model.FrameworkModelResource;
 import com.mrcrayfish.framework.api.client.model.NeoForgeModelResource;
+import com.mrcrayfish.framework.api.registry.RegistryEntry;
 import com.mrcrayfish.framework.platform.services.IClientHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractSelectionList;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.resources.model.cuboid.CuboidModelElement;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Author: MrCrayfish
@@ -52,5 +61,11 @@ public class NeoForgeClientHelper implements IClientHelper
     public RenderPipeline finishOitPipeline(Identifier id, RenderPipeline.Builder pipelineBuilder, @Nullable OitStage stage, @Nullable Consumer<RenderPipeline.Builder> oitSetup, @Nullable Consumer<RenderPipeline.Builder> nonOitSetup, @Nullable Consumer<RenderPipeline.Builder> oitAccumulateSetup, @Nullable String locationPostfix)
     {
         return RenderPipelines.finishDynamicPipeline(pipelineBuilder, id, stage != null, stage, nonOitSetup, oitSetup, oitAccumulateSetup, locationPostfix);
+    }
+
+    @Override
+    public <T extends ParticleOptions, P extends ParticleType<T>> ParticleProvider<@NotNull T> createParticleProvider(RegistryEntry<P> entry, Function<SpriteSet, ParticleProvider<T>> factory)
+    {
+        return ParticleResources.instantiateSpriteParticleRegistration(entry.get(), factory::apply);
     }
 }

@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 @RegistryContainer(clientOnly = true)
 public class ClientRegistryTest
 {
-    public static final ClientRegistryEntry<ParticleProvider<@NotNull SimpleParticleType>> MY_AWESOME_PARTICLE_PROVIDER = ClientRegistryEntry.particleProvider(RegistryTest.MY_AWESOME_PARTICLE_TYPE, () -> new ParticleProvider<>() {
+    public static final ClientRegistryEntry<ParticleProvider<@NotNull SimpleParticleType>> MY_AWESOME_PARTICLE_PROVIDER = ClientRegistryEntry.particleProvider(RegistryTest.MY_AWESOME_PARTICLE_TYPE, spriteSet -> new ParticleProvider<>() {
         @Override
         public @Nullable Particle createParticle(SimpleParticleType type, ClientLevel level, double v, double v1, double v2, double v3, double v4, double v5, RandomSource rand) {
             throw new UnsupportedOperationException("Not supported yet.");

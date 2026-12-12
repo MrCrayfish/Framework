@@ -7,17 +7,29 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mrcrayfish.framework.api.client.model.FabricModelResource;
 import com.mrcrayfish.framework.api.client.model.FrameworkModelBaker;
 import com.mrcrayfish.framework.api.client.model.FrameworkModelResource;
+import com.mrcrayfish.framework.api.registry.RegistryEntry;
 import com.mrcrayfish.framework.platform.services.IClientHelper;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.fabricmc.fabric.impl.client.particle.FabricSpriteSetImpl;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.components.AbstractSelectionList;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.resources.model.cuboid.CuboidModelElement;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
 import java.lang.reflect.Constructor;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Author: MrCrayfish
@@ -55,6 +67,16 @@ public class FabricClientHelper implements IClientHelper
     {
         String key = id.toShortString().replace(":", "_"); // Fabric things.............
         return RenderPipelines.finishDynamicPipeline(pipelineBuilder, key, stage != null, stage, nonOitSetup, oitSetup, oitAccumulateSetup, locationPostfix);
+    }
+
+    @Override
+    public <T extends ParticleOptions, P extends ParticleType<T>> ParticleProvider<@NotNull T> createParticleProvider(RegistryEntry<P> entry, Function<SpriteSet, ParticleProvider<T>> factory)
+    {
+        var spriteSet = new ParticleResources.MutableSpriteSet();
+        ResourceKey<@NotNull ParticleProvider<?>> key = ResourceKey.create(ClientRegistries.PARTICLE_PROVIDER, entry.getId());
+        ParticleResources.SPRITE_SETS.put(key, spriteSet);
+        //noinspection UnstableApiUsage
+        return factory.apply(new FabricSpriteSetImpl(spriteSet));
     }
 
     @SuppressWarnings("unchecked")
