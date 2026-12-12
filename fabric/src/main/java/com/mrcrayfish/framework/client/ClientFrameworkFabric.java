@@ -1,9 +1,10 @@
 package com.mrcrayfish.framework.client;
 
+import com.mojang.blaze3d.pipeline.PipelineCache;
 import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mrcrayfish.framework.FrameworkData;
 import com.mrcrayfish.framework.api.LogicalEnvironment;
-import com.mrcrayfish.framework.api.client.registry.FrameworkRenderPipeline;
+import com.mrcrayfish.framework.api.client.pipeline.FrameworkRenderPipeline;
 import com.mrcrayfish.framework.api.util.TaskRunner;
 import com.mrcrayfish.framework.client.model.FabricFrameworkBlockStateModel;
 import com.mrcrayfish.framework.client.model.FrameworkBlockStateModel;
@@ -18,11 +19,11 @@ import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.UnbakedModelDeserializer;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
-import org.apache.commons.lang3.ArrayUtils;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -31,6 +32,8 @@ import java.util.Objects;
 public class ClientFrameworkFabric implements ClientModInitializer
 {
     public static final Identifier OPEN_MODEL_ID = Utils.rl("open_model");
+
+    public static final List<FrameworkRenderPipeline.Oit> OIT_PIPELINES = new ArrayList<>();
 
     @Override
     public void onInitializeClient()
@@ -52,8 +55,15 @@ public class ClientFrameworkFabric implements ClientModInitializer
                 if(layouts.length < 1) {
                     throw new IllegalStateException("A pipeline must have at least one RenderPassLayout");
                 }
-                RenderPassLayout[] additional = layouts.length > 1 ? ArrayUtils.subarray(layouts, 1, layouts.length) : new RenderPassLayout[0];
-                RenderPipelines.precompiled(s.pipeline(), layouts[0], additional);
+                UpdatableRenderPipelines.unlockStaticPipelines(keys -> {
+                    for(RenderPassLayout layout : s.layouts()) {
+                        keys.add(new PipelineCache.Key(s.pipeline(), layout.subpass(0)));
+                    }
+                });
+                return;
+            }
+            if(Objects.requireNonNull(pipeline) instanceof FrameworkRenderPipeline.Oit oit) {
+                OIT_PIPELINES.add(oit); // Collected and registered on resource reloads
                 return;
             }
             throw new IllegalStateException("Unexpected value: " + pipeline);

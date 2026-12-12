@@ -65,6 +65,13 @@ displayName="Widgets Test"
 authors="MrCrayfish"
 description=""
 
+[[mods]]
+modId="pipelines_test"
+version="0.1.0"
+displayName="Pipelines Test"
+authors="MrCrayfish"
+description=""
+
 [[dependencies.synced_entity_data_test]]
 modId="framework"
 type="required"
@@ -108,6 +115,13 @@ ordering="NONE"
 side="BOTH"
 
 [[dependencies.widgets_test]]
+modId="framework"
+type="required"
+versionRange="[0.2.4,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.pipelines_test]]
 modId="framework"
 type="required"
 versionRange="[0.2.4,)"

@@ -4,16 +4,14 @@ import com.mrcrayfish.framework.Constants;
 import com.mrcrayfish.framework.Registration;
 import com.mrcrayfish.framework.api.LogicalEnvironment;
 import com.mrcrayfish.framework.api.client.model.NeoForgeModelResource;
-import com.mrcrayfish.framework.api.client.registry.FrameworkRenderPipeline;
+import com.mrcrayfish.framework.api.client.pipeline.FrameworkRenderPipeline;
 import com.mrcrayfish.framework.api.util.TaskRunner;
-import com.mrcrayfish.framework.client.model.FrameworkBlockStateModel;
-import com.mrcrayfish.framework.client.model.FrameworkItemModel;
-import com.mrcrayfish.framework.client.model.NeoForgeFrameworkBlockStateModel;
 import com.mrcrayfish.framework.client.model.StandaloneModelManager;
 import com.mrcrayfish.framework.platform.Services;
 import com.mrcrayfish.framework.platform.network.NeoForgeNetwork;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -89,6 +87,17 @@ public final class ClientFrameworkNeoForge
         Services.REGISTRATION.getRegistryObjects(FrameworkRenderPipeline.class).forEach(pipeline -> {
             if(Objects.requireNonNull(pipeline) instanceof FrameworkRenderPipeline.Simple s) {
                 event.registerStaticPipeline(s.pipeline(), s.layouts());
+                return;
+            }
+            if(Objects.requireNonNull(pipeline) instanceof FrameworkRenderPipeline.Oit o) {
+                event.registerDynamicPipelines((registrar, context) -> {
+                    if(context.options().improvedTransparency) {
+                        registrar.registerOit(oitStage -> o.function().apply(oitStage));
+                    } else {
+                        // TODO maybe optional?
+                        registrar.register(o.function().apply(null), RenderPassLayouts.COLOR_DEPTH);
+                    }
+                });
                 return;
             }
             throw new IllegalStateException("Unexpected value: " + pipeline);

@@ -20,9 +20,10 @@
         "client.GuiMixin",
         "client.KeyboardHandlerMixin",
         "client.LocalPlayerMixin",
-        "client.MinecraftMixin",
         "client.MouseHandlerMixin",
         "client.OptionsMixin",
+        "client.RenderPipelinesAccessor",
+        "client.RenderPipelinesMixin",
         "client.ScreenMixin"
     ],
     "injectors": {
