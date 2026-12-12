@@ -93,10 +93,8 @@ public final class ClientFrameworkNeoForge
                 event.registerDynamicPipelines((registrar, context) -> {
                     if(context.options().improvedTransparency) {
                         registrar.registerOit(oitStage -> o.function().apply(oitStage));
-                    } else {
-                        // TODO maybe optional?
-                        registrar.register(o.function().apply(null), RenderPassLayouts.COLOR_DEPTH);
                     }
+                    registrar.register(o.function().apply(null), RenderPassLayouts.COLOR_DEPTH);
                 });
                 return;
             }
