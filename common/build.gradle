@@ -16,10 +16,10 @@ neoForge {
 
 dependencies {
     compileOnly "org.spongepowered:mixin:0.8.7"
-    compileOnly "io.github.llamalad7:mixinextras-common:0.5.0"
-    annotationProcessor "io.github.llamalad7:mixinextras-common:0.5.0"
-    library "com.electronwill.night-config:core:3.8.3"
-    library "com.electronwill.night-config:toml:3.8.3"
+    compileOnly "io.github.llamalad7:mixinextras-common:0.5.5"
+    annotationProcessor "io.github.llamalad7:mixinextras-common:0.5.5"
+    library "com.electronwill.night-config:core:${night_config_version}"
+    library "com.electronwill.night-config:toml:${night_config_version}"
 }
 
 configurations {
