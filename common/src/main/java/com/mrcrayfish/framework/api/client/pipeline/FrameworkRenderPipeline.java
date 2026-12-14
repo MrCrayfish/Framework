@@ -27,8 +27,6 @@ public abstract sealed class FrameworkRenderPipeline<PARAM>
         return new Oit.Builder(id);
     }
 
-    public abstract CompiledRenderPipeline compiled(PARAM param);
-
     public static final class Simple extends FrameworkRenderPipeline<RenderPassLayout.Subpass>
     {
         private final RenderPipeline pipeline;
@@ -48,12 +46,6 @@ public abstract sealed class FrameworkRenderPipeline<PARAM>
         public RenderPassLayout[] layouts()
         {
             return this.layouts;
-        }
-
-        @Override
-        public CompiledRenderPipeline compiled(RenderPassLayout.Subpass subpass)
-        {
-            return RenderSystem.getCompiledPipeline(this.pipeline, subpass);
         }
     }
 
@@ -76,6 +68,11 @@ public abstract sealed class FrameworkRenderPipeline<PARAM>
             this.locationPostfix = locationPostfix;
         }
 
+        public RenderPipeline pipeline(@Nullable OitStage stage)
+        {
+            return this.function().apply(stage);
+        }
+
         public Function<@Nullable OitStage, RenderPipeline> function()
         {
             return s -> RenderPipelines.dynamicPipeline(s, this.id.toShortString(), stage -> {
@@ -90,12 +87,6 @@ public abstract sealed class FrameworkRenderPipeline<PARAM>
                     this.locationPostfix
                 );
             });
-        }
-
-        @Override
-        public CompiledRenderPipeline compiled(OitStage stage)
-        {
-            return RenderSystem.getCompiledPipeline(this.function().apply(stage), stage.subpass());
         }
 
         public static class Builder
