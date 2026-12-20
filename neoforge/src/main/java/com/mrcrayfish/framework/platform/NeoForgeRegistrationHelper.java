@@ -1,6 +1,5 @@
 package com.mrcrayfish.framework.platform;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mrcrayfish.framework.api.FrameworkAPI;
 import com.mrcrayfish.framework.api.menu.IMenuData;
 import com.mrcrayfish.framework.api.registry.RegistryContainer;
@@ -19,9 +18,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.network.IContainerFactory;
+import net.neoforged.neoforge.network.ExtendedMenuSupplier;
 import net.neoforged.neoforgespi.language.ModFileScanData;
 import org.apache.commons.lang3.function.TriFunction;
+import org.jetbrains.annotations.NotNull;
 import org.objectweb.asm.Type;
 
 import java.lang.annotation.ElementType;
@@ -83,7 +83,7 @@ public class NeoForgeRegistrationHelper implements IRegistrationHelper
     @Override
     public <T extends AbstractContainerMenu, D extends IMenuData<D>> MenuType<T> createMenuTypeWithData(StreamCodec<RegistryFriendlyByteBuf, D> codec, TriFunction<Integer, Inventory, D, T> function)
     {
-        return new MenuType<>((IContainerFactory<T>) (windowId, inv, buf) -> {
+        return new MenuType<>((ExtendedMenuSupplier<@NotNull T>) (windowId, inv, buf) -> {
             return function.apply(windowId, inv, codec.decode(buf));
         }, FeatureFlags.DEFAULT_FLAGS);
     }
